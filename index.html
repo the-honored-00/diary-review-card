@@ -16,8 +16,11 @@
     rel="stylesheet"
   />
 
-  <!-- html2canvas for 2x High-Res PNG Export -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- html-to-image (Pixel-accurate SVG foreignObject export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+
+  <!-- JsBarcode (Real scannable CODE128 SVG barcodes from title) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -53,20 +56,10 @@
 
   <style>
     /* Minimal Studio Scrollbars */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #232836;
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #363e52;
-    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #232836; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #363e52; }
 
     /* Studio Canvas Subtle Dot Grid */
     .studio-canvas {
@@ -96,9 +89,7 @@
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.6);
       transition: transform 0.12s ease;
     }
-    input[type='range'].studio-range::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
+    input[type='range'].studio-range::-webkit-slider-thumb:hover { transform: scale(1.15); }
     input[type='range'].studio-range::-moz-range-thumb {
       width: 13px;
       height: 13px;
@@ -117,9 +108,7 @@
       background: none;
       cursor: pointer;
     }
-    input[type='color'].swatch-input::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
+    input[type='color'].swatch-input::-webkit-color-swatch-wrapper { padding: 0; }
     input[type='color'].swatch-input::-webkit-color-swatch {
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 6px;
@@ -151,6 +140,22 @@
       z-index: 30;
       pointer-events: none;
     }
+
+    /* Polaroid Masking Tape */
+    .polaroid-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2.5deg);
+      width: 96px;
+      height: 24px;
+      background: rgba(245, 240, 225, 0.45);
+      border-left: 1px dashed rgba(0, 0, 0, 0.12);
+      border-right: 1px dashed rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      z-index: 35;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="bg-obsidian-950 text-zinc-100 font-sans antialiased overflow-x-hidden selection:bg-zinc-200 selection:text-obsidian-950">
@@ -159,7 +164,6 @@
 
     <!-- ==================== PART 1: COMPACT TOP BAR ==================== -->
     <header class="h-14 shrink-0 bg-obsidian-900 border-b border-obsidian-700 px-4 sm:px-5 flex items-center justify-between gap-3 z-30">
-      <!-- Brand Mark & Auto-Save Status -->
       <div class="flex items-center gap-3 min-w-0">
         <div class="flex items-center gap-2 shrink-0">
           <div class="w-7 h-7 rounded-lg bg-zinc-100 text-obsidian-950 flex items-center justify-center shadow-sm">
@@ -182,8 +186,16 @@
         </span>
       </div>
 
-      <!-- Top Bar Action Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="btn-sample"
+          type="button"
+          title="Load sample review"
+          class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-obsidian-850 border border-transparent hover:border-obsidian-600 transition cursor-pointer"
+        >
+          <span>Sample</span>
+        </button>
+
         <button
           id="btn-reset"
           type="button"
@@ -233,7 +245,7 @@
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
-          <span id="download-label">Download 2×</span>
+          <span id="download-label">Download 3×</span>
         </button>
       </div>
     </header>
@@ -258,11 +270,10 @@
 
           <!-- ========== TAB 1: CONTENT ========== -->
           <div id="tab-content" class="tab-panel space-y-5">
-            <!-- Media Uploads with Clear Buttons -->
+            <!-- Media Uploads -->
             <div class="space-y-2.5">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Media</h3>
               <div class="grid grid-cols-2 gap-2">
-                <!-- Poster Upload -->
                 <div class="space-y-1">
                   <label class="cursor-pointer group flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-obsidian-600 bg-obsidian-850 hover:border-zinc-400 hover:bg-obsidian-800 px-3 py-2.5 transition">
                     <div class="flex items-center gap-1.5 text-xs font-medium text-zinc-200">
@@ -277,7 +288,6 @@
                   </button>
                 </div>
 
-                <!-- PFP Upload -->
                 <div class="space-y-1">
                   <label class="cursor-pointer group flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-obsidian-600 bg-obsidian-850 hover:border-zinc-400 hover:bg-obsidian-800 px-3 py-2.5 transition">
                     <div class="flex items-center gap-1.5 text-xs font-medium text-zinc-200">
@@ -292,15 +302,16 @@
                   </button>
                 </div>
               </div>
+              <p class="text-[10px] text-zinc-500">Images are automatically compressed for reliable auto-saving.</p>
             </div>
 
             <div class="h-px bg-obsidian-700"></div>
 
-            <!-- Title, Type · Year, Date -->
+            <!-- Details -->
             <div class="space-y-3">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Details</h3>
               <div>
-                <label class="block text-[11px] text-zinc-400 mb-1">Title</label>
+                <label class="block text-[11px] text-zinc-400 mb-1">Title (also powers scannable barcode)</label>
                 <input id="input-title" type="text" placeholder="Movie, show, or anime title..." class="w-full rounded-lg bg-obsidian-950 border border-obsidian-700 px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-400 transition" />
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -317,7 +328,7 @@
 
             <div class="h-px bg-obsidian-700"></div>
 
-            <!-- Rating Badge & Optional Star / Numeric Rating -->
+            <!-- Rating Badge & Score -->
             <div class="space-y-3">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Rating Badge &amp; Score</h3>
               <div class="grid grid-cols-2 gap-1.5">
@@ -376,7 +387,7 @@
 
             <div class="h-px bg-obsidian-700"></div>
 
-            <!-- Profile, Branding & 2 Crown Options -->
+            <!-- Profile & Branding -->
             <div class="space-y-3">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Profile &amp; Branding</h3>
               <div class="flex items-center gap-2">
@@ -387,42 +398,31 @@
                 </label>
               </div>
 
-              <!-- 2 Crown Style Options -->
               <div id="controls-crown-style" class="grid grid-cols-2 gap-1.5">
                 <button type="button" data-crown-style="classic" class="crown-style-btn flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer">
-                  <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L16.5 9.6l-3.79-5.41a1.5 1.5 0 0 0-2.46 0L6.46 9.6l-3.73-1.02a1.5 1.5 0 0 0-1.84 1.06l2.14 7.86h17.9l2.14-7.86z" />
-                  </svg>
+                  <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L16.5 9.6l-3.79-5.41a1.5 1.5 0 0 0-2.46 0L6.46 9.6l-3.73-1.02a1.5 1.5 0 0 0-1.84 1.06l2.14 7.86h17.9l2.14-7.86z" /></svg>
                   <span>Classic</span>
                 </button>
                 <button type="button" data-crown-style="minimal" class="crown-style-btn flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer">
-                  <svg class="w-3.5 h-3 text-amber-400 shrink-0" viewBox="0 0 24 18" fill="currentColor" aria-hidden="true">
-                    <path d="M2.2 17L0.5 4.2L7.5 8.8L12 1.2L16.5 8.8L23.5 4.2L21.8 17H2.2Z" />
-                  </svg>
+                  <svg class="w-3.5 h-3 text-amber-400 shrink-0" viewBox="0 0 24 18" fill="currentColor"><path d="M2.2 17L0.5 4.2L7.5 8.8L12 1.2L16.5 8.8L23.5 4.2L21.8 17H2.2Z" /></svg>
                   <span>Minimal</span>
                 </button>
               </div>
 
-              <!-- Diary / Moctale Brand Switcher -->
               <div>
                 <span class="block text-[11px] text-zinc-400 mb-1.5">Brand Mark</span>
                 <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-obsidian-950 border border-obsidian-700">
                   <button type="button" data-brand="diary" class="brand-btn flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold tracking-wider transition cursor-pointer">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                    </svg>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
                     <span>DIARY</span>
                   </button>
                   <button type="button" data-brand="moctale" class="brand-btn flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold tracking-wider transition cursor-pointer">
-                    <svg class="w-4 h-3" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
-                      <path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" />
-                    </svg>
+                    <svg class="w-4 h-3" viewBox="0 0 36 24" fill="currentColor"><path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" /></svg>
                     <span>MOCTALE</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Logo Position -->
               <div>
                 <span class="block text-[11px] text-zinc-400 mb-1.5">Logo Position</span>
                 <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-obsidian-950 border border-obsidian-700">
@@ -454,7 +454,6 @@
 
           <!-- ========== TAB 2: STYLE ========== -->
           <div id="tab-style" class="tab-panel hidden space-y-5">
-            <!-- Auto Color Palette from Poster -->
             <div class="space-y-2.5">
               <div class="flex items-center justify-between">
                 <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Poster Palette</h3>
@@ -475,7 +474,6 @@
 
             <div class="h-px bg-obsidian-700"></div>
 
-            <!-- 3 Background Modes -->
             <div class="space-y-3">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Background Mode</h3>
               <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-obsidian-950 border border-obsidian-700">
@@ -484,7 +482,6 @@
                 <button type="button" data-bg-mode="poster" class="bg-mode-btn py-1.5 rounded-md text-[11px] font-medium transition cursor-pointer">Blurred Poster</button>
               </div>
 
-              <!-- Solid Controls -->
               <div id="controls-solid" class="space-y-2">
                 <div class="flex flex-wrap gap-2 items-center">
                   <button type="button" data-color="#14161b" title="Obsidian" class="bg-swatch w-6 h-6 rounded-md border border-white/15 hover:scale-110 transition cursor-pointer" style="background:#14161b"></button>
@@ -499,14 +496,13 @@
                 <p class="text-[10px] text-zinc-500">Auto-contrast automatically switches text ink for readability.</p>
               </div>
 
-              <!-- Gradient Controls -->
               <div id="controls-gradient" class="space-y-3 hidden">
                 <div class="grid grid-cols-5 gap-1.5">
-                  <button type="button" data-grad-start="#1e1b4b" data-grad-end="#581c87" data-grad-angle="135" title="Midnight Violet" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#1e1b4b,#581c87)"></button>
-                  <button type="button" data-grad-start="#0f172a" data-grad-end="#0e7490" data-grad-angle="145" title="Deep Ocean" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(145deg,#0f172a,#0e7490)"></button>
-                  <button type="button" data-grad-start="#4c1d95" data-grad-end="#be123c" data-grad-angle="135" title="Crimson Dusk" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#4c1d95,#be123c)"></button>
-                  <button type="button" data-grad-start="#064e3b" data-grad-end="#0f172a" data-grad-angle="160" title="Forest Mist" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(160deg,#064e3b,#0f172a)"></button>
-                  <button type="button" data-grad-start="#fde68a" data-grad-end="#fbcfe8" data-grad-angle="135" title="Soft Sunrise" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#fde68a,#fbcfe8)"></button>
+                  <button type="button" data-grad-start="#1e1b4b" data-grad-end="#581c87" data-grad-angle="135" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#1e1b4b,#581c87)"></button>
+                  <button type="button" data-grad-start="#0f172a" data-grad-end="#0e7490" data-grad-angle="145" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(145deg,#0f172a,#0e7490)"></button>
+                  <button type="button" data-grad-start="#4c1d95" data-grad-end="#be123c" data-grad-angle="135" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#4c1d95,#be123c)"></button>
+                  <button type="button" data-grad-start="#064e3b" data-grad-end="#0f172a" data-grad-angle="160" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(160deg,#064e3b,#0f172a)"></button>
+                  <button type="button" data-grad-start="#fde68a" data-grad-end="#fbcfe8" data-grad-angle="135" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#fde68a,#fbcfe8)"></button>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <div class="flex items-center justify-between bg-obsidian-950 border border-obsidian-700 rounded-lg px-2.5 py-1.5">
@@ -527,7 +523,6 @@
                 </div>
               </div>
 
-              <!-- Blurred Poster Controls -->
               <div id="controls-poster" class="space-y-3 hidden">
                 <div class="space-y-1">
                   <div class="flex justify-between text-[11px] text-zinc-400">
@@ -548,7 +543,6 @@
 
             <div class="h-px bg-obsidian-700"></div>
 
-            <!-- 16 Background Patterns -->
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Background Patterns</h3>
@@ -592,7 +586,6 @@
 
             <div class="h-px bg-obsidian-700"></div>
 
-            <!-- 10 Google Fonts & Text Ink -->
             <div class="space-y-3">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Typography</h3>
               <select id="select-font" class="w-full rounded-lg bg-obsidian-950 border border-obsidian-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-400 transition cursor-pointer">
@@ -674,7 +667,7 @@
 
           <!-- ========== TAB 4: LAYOUT ========== -->
           <div id="tab-layout" class="tab-panel hidden space-y-5">
-            <!-- 4 Card Layout Templates -->
+            <!-- 7 Card Layout Templates -->
             <div class="space-y-2.5">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Layout Template</h3>
               <div class="grid grid-cols-2 gap-2">
@@ -684,16 +677,43 @@
                 </button>
                 <button type="button" data-layout="ticket" class="layout-btn p-2.5 rounded-lg border text-left transition cursor-pointer">
                   <div class="text-xs font-semibold">Cinema Ticket</div>
-                  <div class="text-[10px] opacity-60 mt-0.5">Notches &amp; barcode stub</div>
+                  <div class="text-[10px] opacity-60 mt-0.5">Notches &amp; live barcode</div>
+                </button>
+                <button type="button" data-layout="polaroid" class="layout-btn p-2.5 rounded-lg border text-left transition cursor-pointer">
+                  <div class="text-xs font-semibold">Polaroid Film</div>
+                  <div class="text-[10px] opacity-60 mt-0.5">Tape &amp; instant frame</div>
+                </button>
+                <button type="button" data-layout="pass" class="layout-btn p-2.5 rounded-lg border text-left transition cursor-pointer">
+                  <div class="text-xs font-semibold">Festival Pass</div>
+                  <div class="text-[10px] opacity-60 mt-0.5">Lanyard &amp; live barcode</div>
+                </button>
+                <button type="button" data-layout="vhs" class="layout-btn p-2.5 rounded-lg border text-left transition cursor-pointer">
+                  <div class="text-xs font-semibold">VHS Sleeve</div>
+                  <div class="text-[10px] opacity-60 mt-0.5">Hi-Fi spine &amp; REC badge</div>
                 </button>
                 <button type="button" data-layout="split" class="layout-btn p-2.5 rounded-lg border text-left transition cursor-pointer">
                   <div class="text-xs font-semibold">Split Horizontal</div>
                   <div class="text-[10px] opacity-60 mt-0.5">Poster left, review right</div>
                 </button>
-                <button type="button" data-layout="poster-first" class="layout-btn p-2.5 rounded-lg border text-left transition cursor-pointer">
+                <button type="button" data-layout="poster-first" class="layout-btn col-span-2 p-2.5 rounded-lg border text-left transition cursor-pointer">
                   <div class="text-xs font-semibold">Poster-First</div>
-                  <div class="text-[10px] opacity-60 mt-0.5">Full-bleed gradient</div>
+                  <div class="text-[10px] opacity-60 mt-0.5">Full-bleed gradient scrim</div>
                 </button>
+              </div>
+            </div>
+
+            <div class="h-px bg-obsidian-700"></div>
+
+            <!-- Export Quality -->
+            <div class="space-y-2.5">
+              <div class="flex justify-between text-[11px] text-zinc-400">
+                <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Export Resolution</h3>
+                <span id="val-export-scale" class="tabular-nums text-zinc-200">3× HD</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-obsidian-950 border border-obsidian-700">
+                <button type="button" data-scale="2" class="scale-btn py-1.5 rounded-md text-[11px] font-medium transition cursor-pointer">2× Fast</button>
+                <button type="button" data-scale="3" class="scale-btn py-1.5 rounded-md text-[11px] font-medium transition cursor-pointer">3× Crisp</button>
+                <button type="button" data-scale="4" class="scale-btn py-1.5 rounded-md text-[11px] font-medium transition cursor-pointer">4× Ultra</button>
               </div>
             </div>
 
@@ -755,19 +775,40 @@
             class="relative overflow-hidden rounded-[24px] shadow-[0_30px_80px_-15px_rgba(0,0,0,0.85)] transition-all duration-200 max-w-full flex flex-col justify-center"
             style="width: 440px; background-color: #14161b; color: #f8fafc;"
           >
-            <!-- Background Layer 1: Full-bleed / Blurred Poster -->
+            <!-- Background Layers -->
             <div id="card-poster-bg" class="absolute inset-0 hidden bg-cover bg-center pointer-events-none"></div>
-            <!-- Background Layer 2: Dim / Gradient Scrim Overlay -->
             <div id="card-poster-overlay" class="absolute inset-0 hidden pointer-events-none"></div>
-            <!-- Background Layer 3: Pattern Overlay -->
             <div id="card-pattern" class="absolute inset-0 pointer-events-none" style="opacity: 0.14;"></div>
-            <!-- Background Layer 4: Film Strip Sprockets -->
             <div id="card-film-left" class="film-strip-col hidden absolute left-2 top-0 bottom-0 pointer-events-none z-10"></div>
             <div id="card-film-right" class="film-strip-col hidden absolute right-2 top-0 bottom-0 pointer-events-none z-10"></div>
 
             <!-- Cinema Ticket Notches -->
             <div id="ticket-notch-left" class="ticket-notch hidden -left-3"></div>
             <div id="ticket-notch-right" class="ticket-notch hidden -right-3"></div>
+
+            <!-- Polaroid Tape -->
+            <div id="polaroid-tape" class="polaroid-tape hidden"></div>
+
+            <!-- VHS Spine Accent Bar -->
+            <div id="vhs-spine" class="hidden absolute left-0 top-0 bottom-0 w-9 border-r border-current/20 bg-current/5 flex flex-col items-center justify-between py-6 z-20 pointer-events-none">
+              <div class="flex flex-col items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="text-[8px] font-spacemono font-bold tracking-widest opacity-80">REC</span>
+              </div>
+              <div class="text-[9px] font-spacemono font-bold tracking-[0.25em] uppercase opacity-70 whitespace-nowrap" style="writing-mode: vertical-rl; transform: rotate(180deg);">
+                HI-FI STEREO · VHS
+              </div>
+              <div class="text-[8px] font-spacemono font-bold opacity-60">SP</div>
+            </div>
+
+            <!-- Festival Pass Top Lanyard Header -->
+            <div id="pass-header" class="hidden relative z-20 px-6 pt-5 pb-3 border-b border-current/15 bg-current/5 flex flex-col items-center gap-2.5">
+              <div class="w-16 h-3 rounded-full bg-obsidian-950 border border-current/25 shadow-inner"></div>
+              <div class="w-full flex items-center justify-between text-[9px] font-jetbrains font-bold uppercase tracking-[0.24em] opacity-80">
+                <span>Press Pass</span>
+                <span>Official Review</span>
+              </div>
+            </div>
 
             <!-- Card Inner Wrapper -->
             <div id="card-inner" class="relative z-20 py-7 px-7 flex flex-col gap-5 font-sans w-full">
@@ -805,7 +846,6 @@
                         VERDICT
                       </div>
 
-                      <!-- Optional Star / Numeric Rating -->
                       <div id="card-score-wrap" class="hidden flex items-center justify-center gap-1.5 pt-0.5">
                         <div id="card-score-stars" class="hidden flex items-center gap-0.5"></div>
                         <span id="card-score-numeric" class="hidden text-xs font-extrabold tracking-wider tabular-nums px-2.5 py-0.5 rounded-full bg-current/10 border border-current/20">8.5 / 10</span>
@@ -829,29 +869,22 @@
                     </div>
                     <div class="flex items-center gap-1.5 min-w-0">
                       <span id="card-handle" class="text-[13px] font-semibold truncate opacity-60">@yourhandle</span>
-                      <!-- Crown Option 1: Classic -->
-                      <svg id="card-crown-classic" class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <svg id="card-crown-classic" class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L16.5 9.6l-3.79-5.41a1.5 1.5 0 0 0-2.46 0L6.46 9.6l-3.73-1.02a1.5 1.5 0 0 0-1.84 1.06l2.14 7.86h17.9l2.14-7.86z" />
                       </svg>
-                      <!-- Crown Option 2: Minimal (Exact Reference Match) -->
-                      <svg id="card-crown-minimal" class="hidden w-4 h-3.5 shrink-0 text-amber-400" viewBox="0 0 24 18" fill="currentColor" aria-hidden="true">
+                      <svg id="card-crown-minimal" class="hidden w-4 h-3.5 shrink-0 text-amber-400" viewBox="0 0 24 18" fill="currentColor">
                         <path d="M2.2 17L0.5 4.2L7.5 8.8L12 1.2L16.5 8.8L23.5 4.2L21.8 17H2.2Z" />
                       </svg>
                     </div>
                   </div>
 
-                  <!-- Inline Brand Logo (Diary / Moctale) -->
                   <div id="diary-logo-inline" class="hidden flex items-center gap-1.5 shrink-0 opacity-95">
                     <span class="brand-lockup-diary flex items-center gap-1.5">
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                      </svg>
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
                       <span class="text-[11px] font-black tracking-[0.2em] leading-none">DIARY</span>
                     </span>
                     <span class="brand-lockup-moctale hidden flex items-center gap-1.5">
-                      <svg class="w-[19px] h-[13px] shrink-0" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
-                        <path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" />
-                      </svg>
+                      <svg class="w-[19px] h-[13px] shrink-0" viewBox="0 0 36 24" fill="currentColor"><path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" /></svg>
                       <span class="text-[11.5px] font-black tracking-[0.14em] leading-none">MOCTALE</span>
                     </span>
                   </div>
@@ -867,46 +900,34 @@
                   <p id="card-quote-bottom" class="hidden text-[12px] font-medium italic opacity-85 leading-relaxed pt-1"></p>
                 </div>
 
-                <!-- 4. Footer Brand Logo (Diary / Moctale) -->
+                <!-- 4. Footer Brand Logo -->
                 <div id="diary-logo-footer" class="pt-1 flex items-center gap-3">
                   <span class="h-px flex-1 bg-current opacity-20"></span>
                   <div class="flex items-center gap-1.5 shrink-0 opacity-95">
                     <span class="brand-lockup-diary flex items-center gap-1.5">
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                      </svg>
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
                       <span class="text-[11px] font-black tracking-[0.2em] leading-none">DIARY</span>
                     </span>
                     <span class="brand-lockup-moctale hidden flex items-center gap-1.5">
-                      <svg class="w-[19px] h-[13px] shrink-0" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
-                        <path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" />
-                      </svg>
+                      <svg class="w-[19px] h-[13px] shrink-0" viewBox="0 0 36 24" fill="currentColor"><path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" /></svg>
                       <span class="text-[11.5px] font-black tracking-[0.14em] leading-none">MOCTALE</span>
                     </span>
                   </div>
                 </div>
 
-                <!-- 5. Cinema Ticket Stub -->
-                <div id="ticket-stub" class="hidden pt-4 border-t border-dashed border-current/25 flex items-center justify-between gap-4">
-                  <div class="min-w-0">
-                    <div class="text-[9px] uppercase tracking-[0.22em] opacity-55 font-semibold">Admit One · Review Entry</div>
-                    <div id="ticket-stub-meta" class="text-[11px] font-jetbrains font-bold mt-0.5 opacity-85 truncate">NO. 002026</div>
+                <!-- 5. Scannable Barcode Stub (Ticket & Festival Pass) -->
+                <div id="ticket-stub" class="hidden pt-4 border-t border-dashed border-current/25 flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div id="ticket-stub-label" class="text-[9px] uppercase tracking-[0.22em] opacity-55 font-semibold">Admit One · Review Entry</div>
+                    <div id="ticket-stub-meta" class="text-[11px] font-jetbrains font-bold mt-0.5 opacity-85 truncate">NO. 002027</div>
                   </div>
-                  <svg class="h-8 w-24 shrink-0 opacity-75" viewBox="0 0 120 36" fill="currentColor" aria-hidden="true">
-                    <rect x="0" y="0" width="3" height="36"/><rect x="6" y="0" width="1.5" height="36"/><rect x="10" y="0" width="4" height="36"/>
-                    <rect x="18" y="0" width="2" height="36"/><rect x="23" y="0" width="1.5" height="36"/><rect x="28" y="0" width="5" height="36"/>
-                    <rect x="37" y="0" width="2" height="36"/><rect x="42" y="0" width="3" height="36"/><rect x="49" y="0" width="1.5" height="36"/>
-                    <rect x="54" y="0" width="4" height="36"/><rect x="62" y="0" width="2" height="36"/><rect x="67" y="0" width="1.5" height="36"/>
-                    <rect x="72" y="0" width="5" height="36"/><rect x="81" y="0" width="2" height="36"/><rect x="86" y="0" width="3" height="36"/>
-                    <rect x="93" y="0" width="1.5" height="36"/><rect x="98" y="0" width="4" height="36"/><rect x="106" y="0" width="2" height="36"/>
-                    <rect x="111" y="0" width="3" height="36"/><rect x="117" y="0" width="3" height="36"/>
-                  </svg>
+                  <svg id="ticket-barcode" class="h-9 max-w-[160px] shrink-0 opacity-90"></svg>
                 </div>
               </div>
             </div>
           </div>
 
-          <p class="text-[11px] text-zinc-500">Live preview · Exports at 2× HD PNG · Auto-saved locally</p>
+          <p id="canvas-hint" class="text-[11px] text-zinc-500">Live preview · Pixel-accurate 3× HD PNG · Scannable title barcode</p>
         </div>
       </main>
     </div>
@@ -918,7 +939,7 @@
     class="fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-lg bg-obsidian-850 border border-obsidian-600 text-xs font-medium text-zinc-100 shadow-2xl opacity-0 pointer-events-none translate-y-2 transition-all duration-200"
   ></div>
 
-  <!-- Fallback Preview / Right-Click Save Modal -->
+  <!-- Preview / Right-Click Save Modal -->
   <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="w-full max-w-lg max-h-[90vh] flex flex-col rounded-xl bg-obsidian-900 border border-obsidian-700 shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-obsidian-700 flex items-center justify-between">
@@ -942,7 +963,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'diary_studio_draft_v4';
+      const STORAGE_KEY = 'diary_studio_draft_v5';
       const PRESET_TAGS = ['Rewatch', 'Spoiler-Free', 'Theater', 'Favorite', 'Masterpiece'];
       const FONT_CLASSES = [
         'font-sans', 'font-caveat', 'font-playfair', 'font-oswald', 'font-spacemono',
@@ -950,72 +971,19 @@
       ];
 
       const THEME_PRESETS = {
-        criterion: {
-          bgMode: 'solid',
-          bgColor: '#0c0c0e',
-          pattern: 'grain',
-          patternOpacity: 16,
-          patternScale: 100,
-          font: 'playfair',
-          textTheme: 'light',
-          textColor: '#f5f5f4',
-          ratingColor: '#9f1239',
-        },
-        pastel: {
-          bgMode: 'gradient',
-          gradStart: '#dce7f3',
-          gradEnd: '#f4efe6',
-          gradAngle: 135,
-          pattern: 'dots',
-          patternOpacity: 18,
-          patternScale: 100,
-          font: 'sans',
-          textTheme: 'dark',
-          textColor: '#0f172a',
-          ratingColor: '#10b981',
-        },
-        vhs: {
-          bgMode: 'gradient',
-          gradStart: '#0f172a',
-          gradEnd: '#3b1d5e',
-          gradAngle: 145,
-          pattern: 'film',
-          patternOpacity: 22,
-          patternScale: 100,
-          font: 'spacemono',
-          textTheme: 'light',
-          textColor: '#fef3c7',
-          ratingColor: '#f59e0b',
-        },
-        cyberpunk: {
-          bgMode: 'gradient',
-          gradStart: '#120d2f',
-          gradEnd: '#6b114d',
-          gradAngle: 135,
-          pattern: 'blueprint',
-          patternOpacity: 18,
-          patternScale: 100,
-          font: 'oswald',
-          textTheme: 'light',
-          textColor: '#ecfeff',
-          ratingColor: '#06b6d4',
-        },
-        paper: {
-          bgMode: 'solid',
-          bgColor: '#f5f0e6',
-          pattern: 'ruled',
-          patternOpacity: 14,
-          patternScale: 100,
-          font: 'dmserif',
-          textTheme: 'dark',
-          textColor: '#292524',
-          ratingColor: '#881337',
-        },
+        criterion: { bgMode: 'solid', bgColor: '#0c0c0e', pattern: 'grain', patternOpacity: 16, patternScale: 100, font: 'playfair', textTheme: 'light', textColor: '#f5f5f4', ratingColor: '#9f1239' },
+        pastel: { bgMode: 'gradient', gradStart: '#dce7f3', gradEnd: '#f4efe6', gradAngle: 135, pattern: 'dots', patternOpacity: 18, patternScale: 100, font: 'sans', textTheme: 'dark', textColor: '#0f172a', ratingColor: '#10b981' },
+        vhs: { bgMode: 'gradient', gradStart: '#0f172a', gradEnd: '#3b1d5e', gradAngle: 145, pattern: 'film', patternOpacity: 22, patternScale: 100, font: 'spacemono', textTheme: 'light', textColor: '#fef3c7', ratingColor: '#f59e0b' },
+        cyberpunk: { bgMode: 'gradient', gradStart: '#120d2f', gradEnd: '#6b114d', gradAngle: 135, pattern: 'blueprint', patternOpacity: 18, patternScale: 100, font: 'oswald', textTheme: 'light', textColor: '#ecfeff', ratingColor: '#06b6d4' },
+        paper: { bgMode: 'solid', bgColor: '#f5f0e6', pattern: 'ruled', patternOpacity: 14, patternScale: 100, font: 'dmserif', textTheme: 'dark', textColor: '#292524', ratingColor: '#881337' },
       };
 
       const LAYOUT_LABELS = {
         classic: 'Classic Vertical',
         ticket: 'Cinema Ticket',
+        polaroid: 'Polaroid Film',
+        pass: 'Festival Pass',
+        vhs: 'VHS Sleeve',
         split: 'Split Horizontal',
         'poster-first': 'Poster-First',
       };
@@ -1027,20 +995,20 @@
           date: '',
           handle: '',
           crown: true,
-          crownStyle: 'classic', // 'classic' | 'minimal'
+          crownStyle: 'classic',
           quoteTop: '',
           body: '',
           quoteBottom: '',
           ratingText: '',
           ratingColor: '#a855f7',
-          scoreMode: 'none', // 'none' | 'stars' | 'numeric'
+          scoreMode: 'none',
           score: 8.5,
           tags: [],
           posterDataUrl: '',
           pfpDataUrl: '',
           extractedPalette: [],
-          paletteTarget: 'bg', // 'bg' | 'grad' | 'pill'
-          bgMode: 'solid', // 'solid' | 'gradient' | 'poster'
+          paletteTarget: 'bg',
+          bgMode: 'solid',
           bgColor: '#14161b',
           gradStart: '#1e1b4b',
           gradEnd: '#581c87',
@@ -1053,13 +1021,14 @@
           font: 'sans',
           textTheme: 'light',
           textColor: '#f8fafc',
-          brand: 'diary', // 'diary' | 'moctale'
-          logoPos: 'footer', // 'inline' | 'footer'
-          layout: 'classic', // 'classic' | 'ticket' | 'split' | 'poster-first'
-          aspect: 'auto', // 'auto' | 'wide' | 'square' | 'post' | 'story'
+          brand: 'diary',
+          logoPos: 'footer',
+          layout: 'classic',
+          aspect: 'auto',
           posterRadius: 14,
-          posterShadow: 'subtle', // 'none' | 'subtle' | 'dramatic'
-          posterPos: 'center', // 'top' | 'center' | 'bottom'
+          posterShadow: 'subtle',
+          posterPos: 'center',
+          exportScale: 3,
           activeTab: 'content',
         };
       }
@@ -1077,6 +1046,47 @@
       const cardHeader = el('card-header');
       const cardPosterFrame = el('card-poster-frame');
       const splitPosterSlot = el('split-poster-slot');
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Compress uploaded image via offscreen canvas so localStorage auto-save keeps it
+      function compressImageFile(file, maxDim, quality = 0.85) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                const ratio = Math.min(maxDim / width, maxDim / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              try {
+                resolve(canvas.toDataURL('image/webp', quality));
+              } catch (_) {
+                resolve(canvas.toDataURL('image/jpeg', quality));
+              }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
 
       // Toast Notification
       let toastTimer;
@@ -1143,7 +1153,7 @@
         el('input-text-color').value = state.textColor;
       }
 
-      // Extract 5 Dominant & Accent Swatches from Poster via Offscreen Canvas Quantization
+      // Extract 5 Dominant Colors from Poster
       function extractPosterPalette(dataUrl) {
         const img = new Image();
         img.onload = () => {
@@ -1158,19 +1168,11 @@
 
             const buckets = {};
             for (let i = 0; i < data.length; i += 16) {
-              const r = data[i];
-              const g = data[i + 1];
-              const b = data[i + 2];
-              const a = data[i + 3];
+              const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
               if (a < 180) continue;
-              const max = Math.max(r, g, b);
-              const min = Math.min(r, g, b);
+              const max = Math.max(r, g, b), min = Math.min(r, g, b);
               if (max < 28 || min > 232) continue;
-
-              const qr = Math.round(r / 24) * 24;
-              const qg = Math.round(g / 24) * 24;
-              const qb = Math.round(b / 24) * 24;
-              const key = `${qr},${qg},${qb}`;
+              const key = `${Math.round(r / 24) * 24},${Math.round(g / 24) * 24},${Math.round(b / 24) * 24}`;
               buckets[key] = (buckets[key] || 0) + 1;
             }
 
@@ -1178,8 +1180,7 @@
             const palette = [];
             for (const [key] of sorted) {
               const [r, g, b] = key.split(',').map(Number);
-              const isDistinct = palette.every((existing) => Math.hypot(r - existing.r, g - existing.g, b - existing.b) > 48);
-              if (isDistinct) {
+              if (palette.every((e) => Math.hypot(r - e.r, g - e.g, b - e.b) > 48)) {
                 const hex = '#' + [r, g, b].map((v) => Math.min(255, v).toString(16).padStart(2, '0')).join('');
                 palette.push({ r, g, b, hex });
               }
@@ -1245,6 +1246,35 @@
         });
       }
 
+      // Real Scannable Barcode (CODE128) powered by JsBarcode
+      function renderLiveBarcode() {
+        const svg = el('ticket-barcode');
+        if (!svg || typeof JsBarcode !== 'function') return;
+        const rawTitle = (state.title || '').trim();
+        // CODE128 supports standard printable ASCII cleanly
+        const asciiTitle = rawTitle.replace(/[^\x20-\x7E]/g, '').slice(0, 32) || 'DIARY-STUDIO';
+        const isLightInk = state.layout === 'poster-first' && state.posterDataUrl
+          ? true
+          : getLuminance(state.textColor) > 0.5;
+        const lineColor = state.layout === 'poster-first' && state.posterDataUrl
+          ? '#f8fafc'
+          : (state.textColor || (isLightInk ? '#f8fafc' : '#0f172a'));
+
+        try {
+          JsBarcode(svg, asciiTitle, {
+            format: 'CODE128',
+            lineColor,
+            background: 'transparent',
+            width: 1.5,
+            height: 36,
+            margin: 0,
+            displayValue: false,
+          });
+        } catch (err) {
+          console.warn('Barcode generation fallback:', err);
+        }
+      }
+
       // Active UI Pill/Button Helpers
       function setActivePill(selector, matchFn) {
         document.querySelectorAll(selector).forEach((btn) => {
@@ -1275,7 +1305,6 @@
         setActivePill('.inspector-tab', (btn) => btn.dataset.tab === tabName);
       }
 
-      // Dynamic Film Strip Sprocket Holes
       function renderFilmHoles() {
         const scaleFactor = Math.max(0.6, state.patternScale / 100);
         const holeSpacing = Math.max(18, Math.round(29 * scaleFactor));
@@ -1288,7 +1317,6 @@
         cardFilmRight.style.opacity = filmOpacity;
       }
 
-      // All 16 CSS / Pure SVG Background Patterns
       function applyPattern() {
         const color = state.textColor || '#f8fafc';
         const encColor = encodeURIComponent(color);
@@ -1407,7 +1435,6 @@
         }
       }
 
-      // Render Star Rating (/5)
       function renderStars(scoreOutOf10) {
         const starVal = scoreOutOf10 / 2;
         const container = el('card-score-stars');
@@ -1434,14 +1461,17 @@
           return;
         }
         container.classList.remove('hidden');
-        container.innerHTML = customs
-          .map((tag) => `<button type="button" data-remove-tag="${tag.replace(/"/g, '&quot;')}" class="inline-flex items-center gap-1 rounded-md bg-obsidian-850 border border-obsidian-600 text-zinc-200 px-2 py-0.5 text-[11px] hover:border-rose-500/60 hover:text-rose-300 transition cursor-pointer">${tag} <span>×</span></button>`)
-          .join('');
-        container.querySelectorAll('[data-remove-tag]').forEach((btn) => {
+        container.innerHTML = '';
+        customs.forEach((tag) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'inline-flex items-center gap-1 rounded-md bg-obsidian-850 border border-obsidian-600 text-zinc-200 px-2 py-0.5 text-[11px] hover:border-rose-500/60 hover:text-rose-300 transition cursor-pointer';
+          btn.textContent = `${tag} ×`;
           btn.addEventListener('click', () => {
-            state.tags = state.tags.filter((t) => t !== btn.dataset.removeTag);
+            state.tags = state.tags.filter((t) => t !== tag);
             updateAndSave();
           });
+          container.appendChild(btn);
         });
       }
 
@@ -1475,6 +1505,9 @@
         el('input-text-color').value = state.textColor;
         el('input-poster-radius').value = state.posterRadius;
         el('val-poster-radius').textContent = `${state.posterRadius}px`;
+        el('val-export-scale').textContent = `${state.exportScale}× HD`;
+        el('download-label').textContent = `Download ${state.exportScale}×`;
+        el('canvas-hint').textContent = `Live preview · Pixel-accurate ${state.exportScale}× HD PNG · Scannable title barcode`;
         el('poster-status').textContent = state.posterDataUrl ? 'Poster loaded' : 'No file chosen';
         el('btn-clear-poster').classList.toggle('hidden', !state.posterDataUrl);
         el('pfp-status').textContent = state.pfpDataUrl ? 'PFP loaded' : 'No file chosen';
@@ -1510,7 +1543,6 @@
           handleEl.classList.add('opacity-60');
         }
 
-        // 2 Crown Options
         el('controls-crown-style').classList.toggle('hidden', !state.crown);
         el('card-crown-classic').classList.toggle('hidden', !state.crown || state.crownStyle !== 'classic');
         el('card-crown-minimal').classList.toggle('hidden', !state.crown || state.crownStyle !== 'minimal');
@@ -1556,12 +1588,12 @@
           scoreWrap.classList.add('hidden');
         }
 
-        // Tags
+        // Safely Escaped Tags
         const tagsWrap = el('card-tags-wrap');
         if (state.tags.length > 0) {
           tagsWrap.classList.remove('hidden');
           tagsWrap.innerHTML = state.tags
-            .map((t) => `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase border border-current/20 bg-current/10">${t}</span>`)
+            .map((t) => `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase border border-current/20 bg-current/10">${escapeHtml(t)}</span>`)
             .join('');
         } else {
           tagsWrap.classList.add('hidden');
@@ -1612,16 +1644,35 @@
         // Layout Templates
         el('topbar-layout-badge').textContent = LAYOUT_LABELS[state.layout] || 'Classic Vertical';
         const isTicket = state.layout === 'ticket';
+        const isPolaroid = state.layout === 'polaroid';
+        const isPass = state.layout === 'pass';
+        const isVhs = state.layout === 'vhs';
         const isSplit = state.layout === 'split';
         const isPosterFirst = state.layout === 'poster-first';
 
-        el('ticket-stub').classList.toggle('hidden', !isTicket);
+        // Reset layout chrome
+        el('ticket-stub').classList.toggle('hidden', !(isTicket || isPass));
         el('ticket-notch-left').classList.toggle('hidden', !isTicket);
         el('ticket-notch-right').classList.toggle('hidden', !isTicket);
-        if (isTicket) {
-          el('ticket-notch-left').style.bottom = '76px';
-          el('ticket-notch-right').style.bottom = '76px';
-          el('ticket-stub-meta').textContent = (state.date.trim() || state.subtitle.trim() || 'NO. 002026').toUpperCase();
+        el('polaroid-tape').classList.toggle('hidden', !isPolaroid);
+        el('vhs-spine').classList.toggle('hidden', !isVhs);
+        el('pass-header').classList.toggle('hidden', !isPass);
+        card.style.border = '';
+        card.style.borderRadius = isPolaroid ? '6px' : (isPass ? '18px' : '24px');
+
+        if (isTicket || isPass) {
+          el('ticket-stub-label').textContent = isPass ? 'Credential · Scan Title' : 'Admit One · Scan Title';
+          el('ticket-stub-meta').textContent = (state.date.trim() || state.subtitle.trim() || 'NO. 002027').toUpperCase();
+          if (isTicket) {
+            el('ticket-notch-left').style.bottom = '80px';
+            el('ticket-notch-right').style.bottom = '80px';
+          }
+          renderLiveBarcode();
+        }
+
+        if (isPolaroid) {
+          card.style.border = '10px solid rgba(250, 248, 242, 0.96)';
+          card.style.borderBottomWidth = '28px';
         }
 
         if (isSplit) {
@@ -1648,9 +1699,15 @@
           cardPosterFrame.classList.toggle('hidden', isPosterFirst);
         }
 
-        const px = state.pattern === 'film' ? 'px-9' : 'px-7';
-        cardInner.classList.remove('px-7', 'px-9');
-        cardInner.classList.add(px);
+        // Padding adjustments for film strip or VHS spine
+        cardInner.classList.remove('px-7', 'px-9', 'pl-14', 'pr-6');
+        if (isVhs) {
+          cardInner.classList.add('pl-14', 'pr-6');
+        } else if (state.pattern === 'film') {
+          cardInner.classList.add('px-9');
+        } else {
+          cardInner.classList.add('px-7');
+        }
 
         // Background Layers
         card.style.backgroundImage = 'none';
@@ -1689,7 +1746,6 @@
         const isMoctale = state.brand === 'moctale';
         document.querySelectorAll('.brand-lockup-diary').forEach((node) => node.classList.toggle('hidden', isMoctale));
         document.querySelectorAll('.brand-lockup-moctale').forEach((node) => node.classList.toggle('hidden', !isMoctale));
-
         const isInline = state.logoPos === 'inline';
         el('diary-logo-inline').classList.toggle('hidden', !isInline);
         el('diary-logo-footer').classList.toggle('hidden', isInline);
@@ -1728,6 +1784,7 @@
         setActivePill('.poster-shadow-btn', (b) => b.dataset.posterShadow === state.posterShadow);
         setActivePill('.poster-pos-btn', (b) => b.dataset.posterPos === state.posterPos);
         setActivePill('.palette-target-btn', (b) => b.dataset.paletteTarget === state.paletteTarget);
+        setActivePill('.scale-btn', (b) => Number(b.dataset.scale) === Number(state.exportScale));
         setActiveBorderBtn('.crown-style-btn', (b) => b.dataset.crownStyle === state.crownStyle);
         setActiveBorderBtn('.pattern-btn', (b) => b.dataset.pattern === state.pattern);
         setActiveBorderBtn('.aspect-btn', (b) => b.dataset.aspect === state.aspect);
@@ -1760,6 +1817,17 @@
         });
       });
 
+      // Export Scale
+      document.querySelectorAll('.scale-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.exportScale = Number(btn.dataset.scale);
+          el('val-export-scale').textContent = `${state.exportScale}× HD`;
+          el('download-label').textContent = `Download ${state.exportScale}×`;
+          el('canvas-hint').textContent = `Live preview · Pixel-accurate ${state.exportScale}× HD PNG · Scannable title barcode`;
+          updateAndSave();
+        });
+      });
+
       // Palette Target
       document.querySelectorAll('.palette-target-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1768,20 +1836,42 @@
         });
       });
 
-      // Uploads & Clear Buttons
-      el('input-poster').addEventListener('change', (e) => {
+      // Sample Review Button
+      el('btn-sample').addEventListener('click', () => {
+        Object.assign(state, {
+          title: 'Blade Runner 2049',
+          subtitle: 'Movie · 2017',
+          date: '1 Jan 2027',
+          handle: '@physcolator_00',
+          ratingText: 'PERFECTION',
+          ratingColor: '#a855f7',
+          scoreMode: 'numeric',
+          score: 9.5,
+          tags: ['Rewatch', 'Masterpiece'],
+          quoteTop: '“All the best memories are hers.”',
+          body: 'Roger Deakins turns every frame into a painting. Slow, hypnotic, and emotionally devastating sci-fi that rewards every single rewatch.',
+          quoteBottom: 'Pure theatrical perfection.',
+          layout: 'ticket',
+        });
+        syncInputsFromState();
+        updateAndSave();
+        showToast('Sample review loaded');
+      });
+
+      // Uploads with Automatic Compression
+      el('input-poster').addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          state.posterDataUrl = ev.target.result;
+        try {
+          state.posterDataUrl = await compressImageFile(file, 1000, 0.85);
           el('poster-status').textContent = file.name.slice(0, 16);
           el('btn-clear-poster').classList.remove('hidden');
           extractPosterPalette(state.posterDataUrl);
           updateAndSave();
           showToast('Poster loaded & palette extracted');
-        };
-        reader.readAsDataURL(file);
+        } catch (err) {
+          showToast('Failed to read image', true);
+        }
       });
 
       el('btn-clear-poster').addEventListener('click', () => {
@@ -1795,18 +1885,18 @@
         showToast('Poster cleared');
       });
 
-      el('input-pfp').addEventListener('change', (e) => {
+      el('input-pfp').addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          state.pfpDataUrl = ev.target.result;
+        try {
+          state.pfpDataUrl = await compressImageFile(file, 320, 0.85);
           el('pfp-status').textContent = file.name.slice(0, 16);
           el('btn-clear-pfp').classList.remove('hidden');
           updateAndSave();
           showToast('Avatar loaded');
-        };
-        reader.readAsDataURL(file);
+        } catch (err) {
+          showToast('Failed to read image', true);
+        }
       });
 
       el('btn-clear-pfp').addEventListener('click', () => {
@@ -1835,7 +1925,7 @@
         });
       });
 
-      // Crown Toggle & 2 Crown Styles
+      // Crown Toggle & Styles
       el('toggle-crown').addEventListener('change', (e) => {
         state.crown = e.target.checked;
         updateAndSave();
@@ -1935,16 +2025,8 @@
           updateAndSave();
         });
       });
-      el('input-grad-start').addEventListener('input', (e) => {
-        state.bgMode = 'gradient';
-        state.gradStart = e.target.value;
-        updateAndSave();
-      });
-      el('input-grad-end').addEventListener('input', (e) => {
-        state.bgMode = 'gradient';
-        state.gradEnd = e.target.value;
-        updateAndSave();
-      });
+      el('input-grad-start').addEventListener('input', (e) => { state.bgMode = 'gradient'; state.gradStart = e.target.value; updateAndSave(); });
+      el('input-grad-end').addEventListener('input', (e) => { state.bgMode = 'gradient'; state.gradEnd = e.target.value; updateAndSave(); });
       el('input-grad-angle').addEventListener('input', (e) => {
         state.gradAngle = Number(e.target.value);
         el('val-grad-angle').textContent = `${state.gradAngle}°`;
@@ -1963,10 +2045,7 @@
 
       // Patterns
       document.querySelectorAll('.pattern-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.pattern = btn.dataset.pattern;
-          updateAndSave();
-        });
+        btn.addEventListener('click', () => { state.pattern = btn.dataset.pattern; updateAndSave(); });
       });
       el('input-pattern-opacity').addEventListener('input', (e) => {
         state.patternOpacity = Number(e.target.value);
@@ -1980,10 +2059,7 @@
       });
 
       // Typography
-      el('select-font').addEventListener('change', (e) => {
-        state.font = e.target.value;
-        updateAndSave();
-      });
+      el('select-font').addEventListener('change', (e) => { state.font = e.target.value; updateAndSave(); });
       document.querySelectorAll('.text-theme-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.textTheme = btn.dataset.textTheme;
@@ -1992,23 +2068,14 @@
           updateAndSave();
         });
       });
-      el('input-text-color').addEventListener('input', (e) => {
-        state.textColor = e.target.value;
-        updateAndSave();
-      });
+      el('input-text-color').addEventListener('input', (e) => { state.textColor = e.target.value; updateAndSave(); });
 
       // Layout, Aspect Ratio & Poster Controls
       document.querySelectorAll('.layout-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.layout = btn.dataset.layout;
-          updateAndSave();
-        });
+        btn.addEventListener('click', () => { state.layout = btn.dataset.layout; updateAndSave(); });
       });
       document.querySelectorAll('.aspect-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.aspect = btn.dataset.aspect;
-          updateAndSave();
-        });
+        btn.addEventListener('click', () => { state.aspect = btn.dataset.aspect; updateAndSave(); });
       });
       el('input-poster-radius').addEventListener('input', (e) => {
         state.posterRadius = Number(e.target.value);
@@ -2016,28 +2083,16 @@
         updateAndSave();
       });
       document.querySelectorAll('.poster-shadow-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.posterShadow = btn.dataset.posterShadow;
-          updateAndSave();
-        });
+        btn.addEventListener('click', () => { state.posterShadow = btn.dataset.posterShadow; updateAndSave(); });
       });
       document.querySelectorAll('.poster-pos-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.posterPos = btn.dataset.posterPos;
-          updateAndSave();
-        });
+        btn.addEventListener('click', () => { state.posterPos = btn.dataset.posterPos; updateAndSave(); });
       });
       document.querySelectorAll('.brand-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.brand = btn.dataset.brand;
-          updateAndSave();
-        });
+        btn.addEventListener('click', () => { state.brand = btn.dataset.brand; updateAndSave(); });
       });
       document.querySelectorAll('.logo-pos-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.logoPos = btn.dataset.logoPos;
-          updateAndSave();
-        });
+        btn.addEventListener('click', () => { state.logoPos = btn.dataset.logoPos; updateAndSave(); });
       });
 
       // Reset
@@ -2052,7 +2107,7 @@
         showToast('Draft reset to clean state');
       });
 
-      // Export & Clipboard Helpers
+      // Export & Clipboard Helpers (Using pixel-accurate html-to-image)
       function getExportFilename() {
         const brandSlug = state.brand === 'moctale' ? 'moctale-review' : 'diary-review';
         const slug = (state.title.trim() || '')
@@ -2063,94 +2118,20 @@
       }
 
       async function renderCardToCanvas() {
-        if (typeof html2canvas !== 'function') {
-          throw new Error('html2canvas failed to load. Refresh and try again.');
+        if (typeof htmlToImage === 'undefined') {
+          throw new Error('html-to-image failed to load. Check your connection and refresh.');
         }
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
         }
-        // Let layout & font metrics settle cleanly before capture
+        // Let layout & fonts settle cleanly before capture
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-        const rect = card.getBoundingClientRect();
-        const exactWidth = Math.round(rect.width);
-        const exactHeight = Math.round(rect.height);
-
-        return html2canvas(card, {
-          scale: 2,
-          useCORS: true,
-          allowTaint: false,
+        return htmlToImage.toCanvas(card, {
+          pixelRatio: Number(state.exportScale) || 3,
+          cacheBust: true,
+          skipFonts: false,
           backgroundColor: null,
-          logging: false,
-          scrollX: 0,
-          scrollY: 0,
-          windowWidth: document.documentElement.clientWidth,
-          windowHeight: document.documentElement.clientHeight,
-          width: exactWidth,
-          height: exactHeight,
-          onclone: (clonedDoc) => {
-            const clonedCard = clonedDoc.getElementById('review-card');
-            if (!clonedCard) return;
-
-            // Lock exact rendered dimensions and disable transitions/transforms
-            clonedCard.style.width = `${exactWidth}px`;
-            clonedCard.style.height = `${exactHeight}px`;
-            clonedCard.style.minHeight = `${exactHeight}px`;
-            clonedCard.style.boxSizing = 'border-box';
-            clonedCard.style.transition = 'none';
-            clonedCard.style.transform = 'none';
-
-            clonedCard.querySelectorAll('*').forEach((node) => {
-              node.style.transition = 'none';
-              node.style.boxSizing = 'border-box';
-            });
-
-            // Remove backdrop/filter glitches on text containers
-            const inner = clonedDoc.getElementById('card-inner');
-            if (inner) {
-              inner.style.filter = 'none';
-              inner.style.backdropFilter = 'none';
-            }
-
-            // Compensate html2canvas baseline rendering on key UI lockups
-            const pill = clonedDoc.getElementById('card-rating-pill');
-            if (pill) {
-              pill.style.display = 'flex';
-              pill.style.alignItems = 'center';
-              pill.style.justifyContent = 'center';
-              pill.style.lineHeight = '1.2';
-              pill.style.paddingTop = '8px';
-              pill.style.paddingBottom = '9px';
-            }
-
-            const dateEl = clonedDoc.getElementById('card-date');
-            if (dateEl) {
-              dateEl.style.lineHeight = '1.2';
-              dateEl.style.display = 'inline-block';
-              dateEl.style.transform = 'translateY(-1px)';
-            }
-
-            const handleEl = clonedDoc.getElementById('card-handle');
-            if (handleEl) {
-              handleEl.style.lineHeight = '1.25';
-              handleEl.style.display = 'inline-block';
-              handleEl.style.transform = 'translateY(-1px)';
-            }
-
-            ['card-crown-classic', 'card-crown-minimal'].forEach((id) => {
-              const crown = clonedDoc.getElementById(id);
-              if (crown) {
-                crown.style.display = crown.classList.contains('hidden') ? 'none' : 'block';
-                crown.style.transform = 'translateY(-0.5px)';
-              }
-            });
-
-            clonedCard.querySelectorAll('.brand-lockup-diary span, .brand-lockup-moctale span').forEach((wordmark) => {
-              wordmark.style.lineHeight = '1';
-              wordmark.style.display = 'inline-block';
-              wordmark.style.transform = 'translateY(-0.5px)';
-            });
-          },
         });
       }
 
@@ -2205,12 +2186,12 @@
             }, 'image/png');
           });
           label.textContent = 'Saved!';
-          showToast('Downloaded 2× HD PNG');
+          showToast(`Downloaded ${state.exportScale}× HD PNG`);
         } catch (err) {
           showToast(`Export error: ${err?.message || 'Failed'}`, true);
           if (canvas) openExportModal(canvas.toDataURL('image/png'), filename);
         } finally {
-          setTimeout(() => { label.textContent = 'Download 2×'; }, 1600);
+          setTimeout(() => { label.textContent = `Download ${state.exportScale}×`; }, 1600);
           setExportDisabled(false);
         }
       });
