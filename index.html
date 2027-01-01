@@ -389,23 +389,42 @@
 
               <!-- 2 Crown Style Options -->
               <div id="controls-crown-style" class="grid grid-cols-2 gap-1.5">
-                <button type="button" data-crown-style="classic" class="crown-style-btn flex items-center justify-center gap-2 py-1.5 px-2.5 rounded-lg border text-[11px] font-medium transition cursor-pointer">
-                  <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <button type="button" data-crown-style="classic" class="crown-style-btn flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L16.5 9.6l-3.79-5.41a1.5 1.5 0 0 0-2.46 0L6.46 9.6l-3.73-1.02a1.5 1.5 0 0 0-1.84 1.06l2.14 7.86h17.9l2.14-7.86z" />
                   </svg>
                   <span>Classic</span>
                 </button>
-                <button type="button" data-crown-style="minimal" class="crown-style-btn flex items-center justify-center gap-2 py-1.5 px-2.5 rounded-lg border text-[11px] font-medium transition cursor-pointer">
-                  <svg class="w-4 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 18" fill="currentColor">
+                <button type="button" data-crown-style="minimal" class="crown-style-btn flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer">
+                  <svg class="w-3.5 h-3 text-amber-400 shrink-0" viewBox="0 0 24 18" fill="currentColor" aria-hidden="true">
                     <path d="M2.2 17L0.5 4.2L7.5 8.8L12 1.2L16.5 8.8L23.5 4.2L21.8 17H2.2Z" />
                   </svg>
                   <span>Minimal</span>
                 </button>
               </div>
 
-              <!-- Diary Logo Position -->
+              <!-- Diary / Moctale Brand Switcher -->
               <div>
-                <span class="block text-[11px] text-zinc-400 mb-1.5">Diary Logo Position</span>
+                <span class="block text-[11px] text-zinc-400 mb-1.5">Brand Mark</span>
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-obsidian-950 border border-obsidian-700">
+                  <button type="button" data-brand="diary" class="brand-btn flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold tracking-wider transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                    </svg>
+                    <span>DIARY</span>
+                  </button>
+                  <button type="button" data-brand="moctale" class="brand-btn flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold tracking-wider transition cursor-pointer">
+                    <svg class="w-4 h-3" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
+                      <path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" />
+                    </svg>
+                    <span>MOCTALE</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Logo Position -->
+              <div>
+                <span class="block text-[11px] text-zinc-400 mb-1.5">Logo Position</span>
                 <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-obsidian-950 border border-obsidian-700">
                   <button type="button" data-logo-pos="inline" class="logo-pos-btn py-1.5 rounded-md text-[11px] font-medium transition cursor-pointer">Inline</button>
                   <button type="button" data-logo-pos="footer" class="logo-pos-btn py-1.5 rounded-md text-[11px] font-medium transition cursor-pointer">Footer</button>
@@ -483,20 +502,20 @@
               <!-- Gradient Controls -->
               <div id="controls-gradient" class="space-y-3 hidden">
                 <div class="grid grid-cols-5 gap-1.5">
-                  <button type="button" data-grad-start="#1e1b4b" data-grad-end="#581c87" data-grad-angle="135" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#1e1b4b,#581c87)"></button>
-                  <button type="button" data-grad-start="#431407" data-grad-end="#be123c" data-grad-angle="135" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#431407,#be123c)"></button>
-                  <button type="button" data-grad-start="#0f172a" data-grad-end="#0e7490" data-grad-angle="135" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#0f172a,#0e7490)"></button>
-                  <button type="button" data-grad-start="#064e3b" data-grad-end="#111827" data-grad-angle="135" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#064e3b,#111827)"></button>
-                  <button type="button" data-grad-start="#e2ebf0" data-grad-end="#f5f0e6" data-grad-angle="135" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#e2ebf0,#f5f0e6)"></button>
+                  <button type="button" data-grad-start="#1e1b4b" data-grad-end="#581c87" data-grad-angle="135" title="Midnight Violet" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#1e1b4b,#581c87)"></button>
+                  <button type="button" data-grad-start="#0f172a" data-grad-end="#0e7490" data-grad-angle="145" title="Deep Ocean" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(145deg,#0f172a,#0e7490)"></button>
+                  <button type="button" data-grad-start="#4c1d95" data-grad-end="#be123c" data-grad-angle="135" title="Crimson Dusk" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#4c1d95,#be123c)"></button>
+                  <button type="button" data-grad-start="#064e3b" data-grad-end="#0f172a" data-grad-angle="160" title="Forest Mist" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(160deg,#064e3b,#0f172a)"></button>
+                  <button type="button" data-grad-start="#fde68a" data-grad-end="#fbcfe8" data-grad-angle="135" title="Soft Sunrise" class="grad-preset h-7 rounded-md border border-white/15 hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#fde68a,#fbcfe8)"></button>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <div class="flex items-center justify-between bg-obsidian-950 border border-obsidian-700 rounded-lg px-2.5 py-1.5">
                     <span class="text-[11px] text-zinc-400">Start</span>
-                    <input id="input-grad-start" type="color" value="#1e1b4b" class="swatch-input w-5 h-5" />
+                    <input id="input-grad-start" type="color" value="#1e1b4b" class="swatch-input w-6 h-5" />
                   </div>
                   <div class="flex items-center justify-between bg-obsidian-950 border border-obsidian-700 rounded-lg px-2.5 py-1.5">
                     <span class="text-[11px] text-zinc-400">End</span>
-                    <input id="input-grad-end" type="color" value="#581c87" class="swatch-input w-5 h-5" />
+                    <input id="input-grad-end" type="color" value="#581c87" class="swatch-input w-6 h-5" />
                   </div>
                 </div>
                 <div class="space-y-1">
@@ -781,17 +800,18 @@
                       <div
                         id="card-rating-pill"
                         class="w-full rounded-full py-2 px-3 text-center text-[11px] font-extrabold uppercase tracking-[0.2em] text-white"
-                        style="background-color: #a855f7; box-shadow: 0 6px 24px -2px #a855f799;"
+                        style="background-color: #a855f7; box-shadow: 0 6px 22px -2px #a855f788;"
                       >
                         VERDICT
                       </div>
 
-                      <div id="card-score-wrap" class="hidden flex items-center justify-center gap-1.5">
+                      <!-- Optional Star / Numeric Rating -->
+                      <div id="card-score-wrap" class="hidden flex items-center justify-center gap-1.5 pt-0.5">
                         <div id="card-score-stars" class="hidden flex items-center gap-0.5"></div>
-                        <span id="card-score-numeric" class="hidden text-xs font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-current/10 border border-current/15"></span>
+                        <span id="card-score-numeric" class="hidden text-xs font-extrabold tracking-wider tabular-nums px-2.5 py-0.5 rounded-full bg-current/10 border border-current/20">8.5 / 10</span>
                       </div>
 
-                      <div id="card-date-wrap" class="hidden pt-0.5 flex items-center gap-2">
+                      <div id="card-date-wrap" class="hidden flex items-center gap-2 pt-0.5">
                         <span class="h-px flex-1 bg-current opacity-20"></span>
                         <span id="card-date" class="text-[10px] font-medium tracking-wider opacity-70 whitespace-nowrap"></span>
                         <span class="h-px flex-1 bg-current opacity-20"></span>
@@ -820,12 +840,20 @@
                     </div>
                   </div>
 
-                  <!-- Inline Diary Logo -->
-                  <div id="diary-logo-inline" class="hidden flex items-center gap-1.5 shrink-0 opacity-90">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                    </svg>
-                    <span class="text-[11px] font-black tracking-[0.2em]">DIARY</span>
+                  <!-- Inline Brand Logo (Diary / Moctale) -->
+                  <div id="diary-logo-inline" class="hidden flex items-center gap-1.5 shrink-0 opacity-95">
+                    <span class="brand-lockup-diary flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                      </svg>
+                      <span class="text-[11px] font-black tracking-[0.2em] leading-none">DIARY</span>
+                    </span>
+                    <span class="brand-lockup-moctale hidden flex items-center gap-1.5">
+                      <svg class="w-[19px] h-[13px] shrink-0" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
+                        <path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" />
+                      </svg>
+                      <span class="text-[11.5px] font-black tracking-[0.14em] leading-none">MOCTALE</span>
+                    </span>
                   </div>
                 </div>
 
@@ -839,21 +867,29 @@
                   <p id="card-quote-bottom" class="hidden text-[12px] font-medium italic opacity-85 leading-relaxed pt-1"></p>
                 </div>
 
-                <!-- 4. Footer Diary Logo -->
+                <!-- 4. Footer Brand Logo (Diary / Moctale) -->
                 <div id="diary-logo-footer" class="pt-1 flex items-center gap-3">
                   <span class="h-px flex-1 bg-current opacity-20"></span>
-                  <div class="flex items-center gap-1.5 shrink-0 opacity-90">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                    </svg>
-                    <span class="text-[11px] font-black tracking-[0.2em]">DIARY</span>
+                  <div class="flex items-center gap-1.5 shrink-0 opacity-95">
+                    <span class="brand-lockup-diary flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                      </svg>
+                      <span class="text-[11px] font-black tracking-[0.2em] leading-none">DIARY</span>
+                    </span>
+                    <span class="brand-lockup-moctale hidden flex items-center gap-1.5">
+                      <svg class="w-[19px] h-[13px] shrink-0" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
+                        <path d="M9.2 1.5C13.1 1.5 15.2 4.8 18 4.8C20.8 4.8 22.9 1.5 26.8 1.5C32.2 1.5 35.2 6.2 35.2 12C35.2 17.8 32.2 22.5 26.8 22.5C22.9 22.5 20.8 19.2 18 19.2C15.2 19.2 13.1 22.5 9.2 22.5C3.8 22.5 0.8 17.8 0.8 12C0.8 6.2 3.8 1.5 9.2 1.5Z" />
+                      </svg>
+                      <span class="text-[11.5px] font-black tracking-[0.14em] leading-none">MOCTALE</span>
+                    </span>
                   </div>
                 </div>
 
                 <!-- 5. Cinema Ticket Stub -->
                 <div id="ticket-stub" class="hidden pt-4 border-t border-dashed border-current/25 flex items-center justify-between gap-4">
                   <div class="min-w-0">
-                    <div class="text-[9px] uppercase tracking-[0.22em] opacity-55 font-semibold">Admit One · Diary Entry</div>
+                    <div class="text-[9px] uppercase tracking-[0.22em] opacity-55 font-semibold">Admit One · Review Entry</div>
                     <div id="ticket-stub-meta" class="text-[11px] font-jetbrains font-bold mt-0.5 opacity-85 truncate">NO. 002026</div>
                   </div>
                   <svg class="h-8 w-24 shrink-0 opacity-75" viewBox="0 0 120 36" fill="currentColor" aria-hidden="true">
@@ -1017,6 +1053,7 @@
           font: 'sans',
           textTheme: 'light',
           textColor: '#f8fafc',
+          brand: 'diary', // 'diary' | 'moctale'
           logoPos: 'footer', // 'inline' | 'footer'
           layout: 'classic', // 'classic' | 'ticket' | 'split' | 'poster-first'
           aspect: 'auto', // 'auto' | 'wide' | 'square' | 'post' | 'story'
@@ -1648,7 +1685,11 @@
           card.style.color = state.textColor;
         }
 
-        // Diary Logo Position
+        // Diary / Moctale Brand Logo & Position
+        const isMoctale = state.brand === 'moctale';
+        document.querySelectorAll('.brand-lockup-diary').forEach((node) => node.classList.toggle('hidden', isMoctale));
+        document.querySelectorAll('.brand-lockup-moctale').forEach((node) => node.classList.toggle('hidden', !isMoctale));
+
         const isInline = state.logoPos === 'inline';
         el('diary-logo-inline').classList.toggle('hidden', !isInline);
         el('diary-logo-footer').classList.toggle('hidden', isInline);
@@ -1682,6 +1723,7 @@
         setActivePill('.score-mode-btn', (b) => b.dataset.scoreMode === state.scoreMode);
         setActivePill('.bg-mode-btn', (b) => b.dataset.bgMode === state.bgMode);
         setActivePill('.text-theme-btn', (b) => b.dataset.textTheme === state.textTheme);
+        setActivePill('.brand-btn', (b) => b.dataset.brand === state.brand);
         setActivePill('.logo-pos-btn', (b) => b.dataset.logoPos === state.logoPos);
         setActivePill('.poster-shadow-btn', (b) => b.dataset.posterShadow === state.posterShadow);
         setActivePill('.poster-pos-btn', (b) => b.dataset.posterPos === state.posterPos);
@@ -1985,6 +2027,12 @@
           updateAndSave();
         });
       });
+      document.querySelectorAll('.brand-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.brand = btn.dataset.brand;
+          updateAndSave();
+        });
+      });
       document.querySelectorAll('.logo-pos-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.logoPos = btn.dataset.logoPos;
@@ -2006,24 +2054,103 @@
 
       // Export & Clipboard Helpers
       function getExportFilename() {
-        const slug = (state.title.trim() || 'diary-review')
+        const brandSlug = state.brand === 'moctale' ? 'moctale-review' : 'diary-review';
+        const slug = (state.title.trim() || '')
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-+|-+$/g, '');
-        return `${slug || 'diary-review'}-diary.png`;
+        return slug ? `${slug}-${brandSlug}.png` : `${brandSlug}.png`;
       }
 
       async function renderCardToCanvas() {
         if (typeof html2canvas !== 'function') {
           throw new Error('html2canvas failed to load. Refresh and try again.');
         }
-        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        // Let layout & font metrics settle cleanly before capture
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        const rect = card.getBoundingClientRect();
+        const exactWidth = Math.round(rect.width);
+        const exactHeight = Math.round(rect.height);
+
         return html2canvas(card, {
           scale: 2,
           useCORS: true,
           allowTaint: false,
           backgroundColor: null,
           logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: document.documentElement.clientWidth,
+          windowHeight: document.documentElement.clientHeight,
+          width: exactWidth,
+          height: exactHeight,
+          onclone: (clonedDoc) => {
+            const clonedCard = clonedDoc.getElementById('review-card');
+            if (!clonedCard) return;
+
+            // Lock exact rendered dimensions and disable transitions/transforms
+            clonedCard.style.width = `${exactWidth}px`;
+            clonedCard.style.height = `${exactHeight}px`;
+            clonedCard.style.minHeight = `${exactHeight}px`;
+            clonedCard.style.boxSizing = 'border-box';
+            clonedCard.style.transition = 'none';
+            clonedCard.style.transform = 'none';
+
+            clonedCard.querySelectorAll('*').forEach((node) => {
+              node.style.transition = 'none';
+              node.style.boxSizing = 'border-box';
+            });
+
+            // Remove backdrop/filter glitches on text containers
+            const inner = clonedDoc.getElementById('card-inner');
+            if (inner) {
+              inner.style.filter = 'none';
+              inner.style.backdropFilter = 'none';
+            }
+
+            // Compensate html2canvas baseline rendering on key UI lockups
+            const pill = clonedDoc.getElementById('card-rating-pill');
+            if (pill) {
+              pill.style.display = 'flex';
+              pill.style.alignItems = 'center';
+              pill.style.justifyContent = 'center';
+              pill.style.lineHeight = '1.2';
+              pill.style.paddingTop = '8px';
+              pill.style.paddingBottom = '9px';
+            }
+
+            const dateEl = clonedDoc.getElementById('card-date');
+            if (dateEl) {
+              dateEl.style.lineHeight = '1.2';
+              dateEl.style.display = 'inline-block';
+              dateEl.style.transform = 'translateY(-1px)';
+            }
+
+            const handleEl = clonedDoc.getElementById('card-handle');
+            if (handleEl) {
+              handleEl.style.lineHeight = '1.25';
+              handleEl.style.display = 'inline-block';
+              handleEl.style.transform = 'translateY(-1px)';
+            }
+
+            ['card-crown-classic', 'card-crown-minimal'].forEach((id) => {
+              const crown = clonedDoc.getElementById(id);
+              if (crown) {
+                crown.style.display = crown.classList.contains('hidden') ? 'none' : 'block';
+                crown.style.transform = 'translateY(-0.5px)';
+              }
+            });
+
+            clonedCard.querySelectorAll('.brand-lockup-diary span, .brand-lockup-moctale span').forEach((wordmark) => {
+              wordmark.style.lineHeight = '1';
+              wordmark.style.display = 'inline-block';
+              wordmark.style.transform = 'translateY(-0.5px)';
+            });
+          },
         });
       }
 
